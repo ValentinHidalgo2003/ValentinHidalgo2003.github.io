@@ -1,0 +1,158 @@
+---
+import '@fontsource-variable/schibsted-grotesk';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '../styles/global.css';
+import { content, paths, SITE_URL, GITHUB_URL, LINKEDIN_URL, type Lang } from '../i18n/content';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = content[lang];
+const other = t.langSwitch.target;
+const canonical = new URL(paths[lang], SITE_URL).href;
+const ogImage = new URL(`/og-${lang}.png`, SITE_URL).href;
+const sameAs = [GITHUB_URL, ...(LINKEDIN_URL ? [LINKEDIN_URL] : [])];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Valentín Hidalgo',
+  jobTitle: t.hero.role,
+  url: canonical,
+  email: 'mailto:vale2003hidalgo@gmail.com',
+  address: { '@type': 'PostalAddress', addressLocality: 'Córdoba', addressCountry: 'AR' },
+  worksFor: { '@type': 'Organization', name: 'Cooperativa Eléctrica de Justiniano Posse' },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Universidad Tecnológica Nacional' },
+  sameAs,
+};
+---
+
+<!doctype html>
+<html lang={lang === 'es' ? 'es-AR' : 'en'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t.meta.title}</title>
+    <meta name="description" content={t.meta.description} />
+    <meta name="author" content="Valentín Hidalgo" />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="es" href={new URL(paths.es, SITE_URL).href} />
+    <link rel="alternate" hreflang="en" href={new URL(paths.en, SITE_URL).href} />
+    <link rel="alternate" hreflang="x-default" href={new URL(paths.es, SITE_URL).href} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#eef1f4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1620" media="(prefers-color-scheme: dark)" />
+
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content="Valentín Hidalgo" />
+    <meta property="og:title" content={t.meta.title} />
+    <meta property="og:description" content={t.meta.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={t.meta.ogLocale} />
+    <meta property="og:locale:alternate" content={content[other].meta.ogLocale} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={t.meta.ogAlt} />
+    <meta property="profile:first_name" content="Valentín" />
+    <meta property="profile:last_name" content="Hidalgo" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={t.meta.title} />
+    <meta name="twitter:description" content={t.meta.description} />
+    <meta name="twitter:image" content={ogImage} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+    <script is:inline>
+      try {
+        var saved = localStorage.getItem('theme');
+        if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">{t.skip}</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href={paths[lang]}>
+          <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 12h7M15 12h7" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <span>Valentín Hidalgo</span>
+        </a>
+        <nav class="site-nav" aria-label={t.nav.label}>
+          <a href="#pscoop">{t.nav.pscoop}</a>
+          <a href="#projects">{t.nav.projects}</a>
+          <a href="#experience">{t.nav.experience}</a>
+          <a href="#contact">{t.nav.contact}</a>
+        </nav>
+        <div class="header-tools">
+          <a
+            class="lang-switch"
+            href={paths[other]}
+            hreflang={other}
+            data-lang-switch
+            aria-label={t.langSwitch.label}
+          >
+            <span aria-hidden="true" class={lang === 'es' ? 'is-current' : ''}>ES</span>
+            <span aria-hidden="true" class={lang === 'en' ? 'is-current' : ''}>EN</span>
+          </a>
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label={t.themeToggle} title={t.themeToggle}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="8" />
+              <path class="half" d="M12 4a8 8 0 0 1 0 16z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>© {new Date().getFullYear()} {t.footer}</p>
+      </div>
+    </footer>
+
+    <script>
+      // Theme: follow the system until the visitor picks one, then remember it.
+      const root = document.documentElement;
+      const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+      const systemDark = matchMedia('(prefers-color-scheme: dark)');
+      const current = () => root.dataset.theme ?? (systemDark.matches ? 'dark' : 'light');
+      const sync = () => toggle?.setAttribute('aria-pressed', String(current() === 'dark'));
+      sync();
+      toggle?.addEventListener('click', () => {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        try {
+          localStorage.setItem('theme', next);
+        } catch {}
+        sync();
+      });
+      systemDark.addEventListener('change', sync);
+
+      // Language switch: land on the same section in the other language.
+      const sw = document.querySelector<HTMLAnchorElement>('[data-lang-switch]');
+      const sections = Array.from(document.querySelectorAll<HTMLElement>('main section[id]'));
+      const base = sw?.getAttribute('href') ?? '/';
+      const update = () => {
+        if (!sw) return;
+        const line = window.innerHeight * 0.35;
+        let id = '';
+        for (const s of sections) if (s.getBoundingClientRect().top <= line) id = s.id;
+        if (window.scrollY < 40) id = '';
+        sw.href = id ? `${base}#${id}` : base;
+      };
+      update();
+      addEventListener('scroll', update, { passive: true });
+      addEventListener('hashchange', update);
+    </script>
+  </body>
+</html>

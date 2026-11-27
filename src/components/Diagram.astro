@@ -1,0 +1,118 @@
+---
+// PSCOOP architecture as an inline SVG. Colors come from CSS custom properties
+// (see global.css, .arch-*), so the same markup works in light and dark mode.
+import { content, type Lang } from '../i18n/content';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = content[lang].pscoop;
+const d = t.d;
+const id = `arch-${lang}`;
+
+type Box = { x: number; y: number; w: number; h: number; title: string; sub?: string; kind?: 'key' | 'ext' };
+const boxes: Box[] = [
+  { x: 240, y: 126, w: 320, h: 64, title: d.frontend, sub: d.frontendSub },
+  { x: 240, y: 236, w: 320, h: 76, title: d.gateway, sub: d.gatewaySub, kind: 'key' },
+  { x: 40, y: 370, w: 220, h: 72, title: d.users, sub: d.usersSub },
+  { x: 290, y: 370, w: 220, h: 72, title: d.telecom, sub: d.telecomSub },
+  { x: 540, y: 370, w: 220, h: 72, title: d.notif, sub: d.notifSub },
+  { x: 540, y: 492, w: 220, h: 64, title: d.sync, sub: d.syncSub },
+  { x: 810, y: 370, w: 170, h: 72, title: d.whatsapp, kind: 'ext' },
+];
+type Cyl = { x: number; y: number; w: number; h: number; title: string; sub?: string; ext?: boolean };
+const cylinders: Cyl[] = [
+  { x: 70, y: 488, w: 160, h: 70, title: d.db },
+  { x: 320, y: 488, w: 160, h: 70, title: d.db },
+  { x: 810, y: 484, w: 170, h: 80, title: d.adminDb, sub: d.adminDbSub, ext: true },
+];
+const cylPath = (c: Cyl) => {
+  const rx = c.w / 2;
+  return `M${c.x},${c.y + 9} a${rx},9 0 0 0 ${c.w},0 v${c.h - 18} a${rx},9 0 0 1 ${-c.w},0 z`;
+};
+const cylTop = (c: Cyl) => `M${c.x},${c.y + 9} a${c.w / 2},9 0 0 1 ${c.w},0`;
+
+// Request path (carries the animated "signal") and the remaining edges.
+const requestPath = [
+  'M400,58 V126',
+  'M400,190 V236',
+  'M400,312 V340 H150 V370',
+  'M400,340 V370',
+  'M400,340 H650 V370',
+];
+const edges = [
+  'M150,442 V488',
+  'M400,442 V488',
+  'M760,406 H810',
+  'M810,524 H760',
+  'M540,524 H480',
+  'M650,556 V592 H150 V558',
+];
+---
+
+<figure class="arch" aria-labelledby={`${id}-cap`}>
+  <div class="arch-scroll" tabindex="0" role="region" aria-label={t.diagramTitle}>
+    <svg class="arch-svg" viewBox="0 0 1000 640" role="img" aria-labelledby={`${id}-title ${id}-desc`}>
+      <title id={`${id}-title`}>{t.diagramTitle}</title>
+      <desc id={`${id}-desc`}>{t.diagramDesc}</desc>
+      <defs>
+        <marker id={`${id}-arrow`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,1 L9,5 L0,9 z" class="arch-arrowhead" />
+        </marker>
+      </defs>
+
+      <rect class="arch-boundary" x="20" y="86" width="760" height="540" rx="14" />
+      <text class="arch-boundary-label" x="40" y="112">{d.docker}</text>
+      <text class="arch-ext-label" x="895" y="354" text-anchor="middle">{d.external}</text>
+
+      <rect class="arch-node arch-node-ext" x="300" y="14" width="200" height="44" rx="22" />
+      <text class="arch-title" x="400" y="42" text-anchor="middle">{d.people}</text>
+
+      <g class="arch-edges" marker-end={`url(#${id}-arrow)`}>
+        {requestPath.map((p) => <path d={p} />)}
+        {edges.map((p) => <path d={p} />)}
+      </g>
+      <g class="arch-signal" aria-hidden="true">
+        {requestPath.map((p) => <path d={p} pathLength="100" />)}
+      </g>
+      <text class="arch-edge-label" x="400" y="614" text-anchor="middle">{d.syncEdge}</text>
+
+      {
+        boxes.map((b) => (
+          <g class={`arch-box${b.kind ? ` arch-box-${b.kind}` : ''}`}>
+            <rect class="arch-node" x={b.x} y={b.y} width={b.w} height={b.h} rx="8" />
+            <text class="arch-title" x={b.x + b.w / 2} y={b.y + (b.sub ? b.h / 2 - 3 : b.h / 2 + 6)} text-anchor="middle">
+              {b.title}
+            </text>
+            {b.sub && (
+              <text class="arch-sub" x={b.x + b.w / 2} y={b.y + b.h / 2 + 19} text-anchor="middle">
+                {b.sub}
+              </text>
+            )}
+          </g>
+        ))
+      }
+
+      {
+        cylinders.map((c) => (
+          <g class={`arch-db${c.ext ? ' arch-db-ext' : ''}`}>
+            <path class="arch-node" d={cylPath(c)} />
+            <path class="arch-cyl-top" d={cylTop(c)} />
+            <text class="arch-title arch-db-name" x={c.x + c.w / 2} y={c.y + (c.sub ? c.h / 2 + 4 : c.h / 2 + 11)} text-anchor="middle">
+              {c.title}
+            </text>
+            {c.sub && (
+              <text class="arch-sub" x={c.x + c.w / 2} y={c.y + c.h / 2 + 24} text-anchor="middle">
+                {c.sub}
+              </text>
+            )}
+          </g>
+        ))
+      }
+    </svg>
+  </div>
+  <figcaption id={`${id}-cap`}>
+    {t.diagramTitle}. <span class="arch-hint">{t.diagramScrollHint}</span>
+  </figcaption>
+</figure>
