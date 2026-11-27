@@ -1,14 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
 import Diagram from './Diagram.astro';
-import { content, EMAIL, GITHUB_URL, LINKEDIN_URL, LINKEDIN_FALLBACK, type Lang } from '../i18n/content';
+import { content, EMAIL, GITHUB_URL, LINKEDIN_URL, type Lang } from '../i18n/content';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const t = content[lang];
-const linkedin = LINKEDIN_URL ?? LINKEDIN_FALLBACK;
+const linkedin = LINKEDIN_URL;
 ---
 
 <Base lang={lang}>

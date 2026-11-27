@@ -13,7 +13,7 @@ const t = content[lang];
 const other = t.langSwitch.target;
 const canonical = new URL(paths[lang], SITE_URL).href;
 const ogImage = new URL(`/og-${lang}.png`, SITE_URL).href;
-const sameAs = [GITHUB_URL, ...(LINKEDIN_URL ? [LINKEDIN_URL] : [])];
+const sameAs = [GITHUB_URL, LINKEDIN_URL];
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',

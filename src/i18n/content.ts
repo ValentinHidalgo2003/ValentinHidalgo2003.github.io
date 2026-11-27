@@ -8,11 +8,7 @@ export type Lang = 'es' | 'en';
 export const SITE_URL = 'https://valentinhidalgo2003.github.io';
 export const EMAIL = 'vale2003hidalgo@gmail.com';
 export const GITHUB_URL = 'https://github.com/ValentinHidalgo2003';
-// The CVs only say "LinkedIn: Valentin Hidalgo" without a URL.
-// Set the public profile URL here; until then the link opens a LinkedIn search.
-export const LINKEDIN_URL: string | null = null;
-export const LINKEDIN_FALLBACK =
-  'https://www.linkedin.com/search/results/people/?keywords=Valentin%20Hidalgo%20Full%20Stack';
+export const LINKEDIN_URL = 'https://www.linkedin.com/in/valentin-hidalgo-6ab366248/';
 
 export const paths: Record<Lang, string> = { es: '/', en: '/en/' };
 
